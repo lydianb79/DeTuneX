@@ -37,12 +37,10 @@ Get the latest build from **[Releases](https://github.com/lydianb79/DeTuneX/rele
 
 Requires **macOS 13 Ventura** or later.
 
-**First launch.** The builds are ad-hoc signed and not notarized, so Gatekeeper blocks them at first:
+**First launch.** The builds are signed with a Developer ID and notarized by Apple, so they open normally:
 1. Unzip, then move the app to **Applications**.
-2. Right-click the app, choose **Open**, then **Open** again in the dialog. On macOS 15 and later, you may need **System Settings › Privacy & Security › Open Anyway** instead.
+2. Open the app. macOS asks once whether to open an app downloaded from the internet; choose **Open**.
 3. Allow **microphone** access. This is how macOS labels every audio input, including your interface's instrument input. Then open **Audio Setup** from the toolbar.
-
-If you prefer the Terminal: `xattr -dr com.apple.quarantine /Applications/DeTuneX-arm64.app`
 
 ## Build from source
 
@@ -61,6 +59,7 @@ Architecture options:
 bash scripts/build_app.sh --both        # two labelled apps + zips:
                                         #   build/DeTuneX-arm64.app   "De-TuneX (Apple Silicon)"
                                         #   build/DeTuneX-x86_64.app  "De-TuneX (Intel)"
+bash scripts/build_app.sh --release     # like --both, but Developer ID signed and notarized
 bash scripts/build_app.sh --arm64       # Apple Silicon only
 bash scripts/build_app.sh --x86_64      # Intel only (also runs on Apple Silicon via Rosetta 2)
 bash scripts/build_app.sh --universal   # one app containing both architectures
@@ -70,14 +69,16 @@ On Apple Silicon, an x86_64 build runs under Rosetta 2, which macOS offers to in
 
 To work in Xcode, open `Package.swift` and run the `DeTuneX` scheme. When you run it unbundled from Xcode or with `swift run`, macOS asks for microphone permission on behalf of Xcode or Terminal instead of the app. Use the `.app` bundle for normal playing.
 
-Each rebuild gets a new ad-hoc signature, so macOS may ask for permission again or remember an old "Don't Allow". To reset it, run `tccutil reset Microphone com.detunex.app`.
+Each local rebuild gets a new ad-hoc signature, so macOS may ask for permission again or remember an old "Don't Allow". To reset it, run `tccutil reset Microphone com.detunex.app`.
 
 ### Publishing a release
 
-Build both architectures, then upload them with the GitHub CLI. This needs a login that has write access to the repository; `gh auth login --web` provides one.
+Signing and notarizing need a **Developer ID Application** certificate in your keychain and a notarytool profile, which you create once with `xcrun notarytool store-credentials notary`. To use a different certificate or profile, set `SIGN_IDENTITY` or `NOTARY_PROFILE`.
+
+Build, sign and notarize both architectures, then upload them with the GitHub CLI. The upload needs a login that has write access to the repository; `gh auth login --web` provides one.
 
 ```bash
-bash scripts/build_app.sh --both
+bash scripts/build_app.sh --release
 gh release create vX.Y.Z build/DeTuneX-arm64.zip build/DeTuneX-x86_64.zip \
   --target main --title "De-TuneX X.Y.Z" --notes-file <release-notes.md>
 ```
