@@ -32,13 +32,15 @@ Get the latest build from **[Releases](https://github.com/lydianb79/DeTuneX/rele
 
 | File | Mac |
 |---|---|
-| `DeTuneX-arm64.zip` | Apple Silicon (M-series): "De-TuneX (Apple Silicon)" |
-| `DeTuneX-x86_64.zip` | Intel: "De-TuneX (Intel)". Also runs on Apple Silicon through Rosetta 2, with more CPU load |
+| `DeTuneX-arm64.dmg` | Apple Silicon (M-series): "De-TuneX (Apple Silicon)" |
+| `DeTuneX-x86_64.dmg` | Intel: "De-TuneX (Intel)". Also runs on Apple Silicon through Rosetta 2, with more CPU load |
+
+The same apps are also available as `.zip` files.
 
 Requires **macOS 13 Ventura** or later.
 
 **First launch.** The builds are signed with a Developer ID and notarized by Apple, so they open normally:
-1. Unzip, then move the app to **Applications**.
+1. Open the `.dmg` and drag the app onto **Applications**.
 2. Open the app. macOS asks once whether to open an app downloaded from the internet; choose **Open**.
 3. Allow **microphone** access. This is how macOS labels every audio input, including your interface's instrument input. Then open **Audio Setup** from the toolbar.
 
@@ -59,7 +61,9 @@ Architecture options:
 bash scripts/build_app.sh --both        # two labelled apps + zips:
                                         #   build/DeTuneX-arm64.app   "De-TuneX (Apple Silicon)"
                                         #   build/DeTuneX-x86_64.app  "De-TuneX (Intel)"
-bash scripts/build_app.sh --release     # like --both, but Developer ID signed and notarized
+bash scripts/build_app.sh --release     # like --both, but Developer ID signed and notarized,
+                                        #   plus a notarized .dmg of each
+bash scripts/build_app.sh --dmg         # only the .dmg files, from the notarized apps in build/
 bash scripts/build_app.sh --arm64       # Apple Silicon only
 bash scripts/build_app.sh --x86_64      # Intel only (also runs on Apple Silicon via Rosetta 2)
 bash scripts/build_app.sh --universal   # one app containing both architectures
@@ -79,7 +83,7 @@ Build, sign and notarize both architectures, then upload them with the GitHub CL
 
 ```bash
 bash scripts/build_app.sh --release
-gh release create vX.Y.Z build/DeTuneX-arm64.zip build/DeTuneX-x86_64.zip \
+gh release create vX.Y.Z build/DeTuneX-{arm64,x86_64}.{dmg,zip} \
   --target main --title "De-TuneX X.Y.Z" --notes-file <release-notes.md>
 ```
 
